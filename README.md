@@ -17,6 +17,7 @@ Datoteki se obdelata samo v brskalniku. Stran nima strežnika in podatkov nikamo
 - V vsakem 15-minutnem intervalu prejemnik dobi `delež × oddaja oddajnika`, porabi pa največ toliko, kolikor v tem intervalu prevzame iz omrežja. Ostanek pripade dobavitelju prejemnika.
 - Pri letnem net meteringu se dodeljena energija odšteje od oddaje oddajnika. Dokler skupna dodeljena energija ne preseže letnega presežka, oddajnik izgubi le morebitni odkup presežka.
 - Optimalni mesečni deleži (koraki po 1 %), enoten delež in sezonski urnik 70/30/10 %, z neto koristjo v evrih.
+- Drsnik **rezerva**: koliko letnega presežka naj oddajniku ostane ob koncu leta (npr. zaradi večje porabe prihodnje leto). Optimalni deleži porabijo le preostanek.
 - Prejemnik prihrani samo postavko za energijo. Omrežnina ostane enaka.
 
 Izračun je informativen in ni uradni obračun. Pravila souporabe: [ELES – Souporaba energije](https://sodo.si/sl/souporaba-energije/souporaba).

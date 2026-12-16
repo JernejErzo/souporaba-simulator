@@ -75,6 +75,8 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 .ctl .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .ctl .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
 .ctl .chk input{width:22px;height:22px;flex:none}
+.ctl input[type=range]{width:100%;min-height:44px;accent-color:var(--u)}
+.rv{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.rv output{font-weight:800;font-size:20px;white-space:nowrap}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:18px 0 0;padding:14px;background:var(--zone);border-radius:10px}
 .res span{display:block;font-size:13.5px;color:var(--mut)}.res b{font-size:22px;font-weight:800}
 .res .net{grid-column:1/-1;border-top:1.5px solid var(--rule);padding-top:10px}.res .net b{font-size:30px}
@@ -102,7 +104,11 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 <div class="row" id="psRow"><button type="button" id="ps0">Presežek zapade (0)</button><button type="button" id="ps1">0,0539</button></div>
 <div id="bBox"><label for="B">Letni presežek oddajnika (kWh)</label>
 <input type="number" id="B" step="1" min="0" value="0">
-<span class="mut s" id="Bhint"></span></div>
+<span class="mut s" id="Bhint"></span>
+<label for="R">Rezerva, ki naj oddajniku ostane ob koncu leta</label>
+<input type="range" id="R" min="0" max="1000" step="10" value="0">
+<div class="rv"><output id="Rv" for="R">0 kWh</output><span class="mut s" id="Rv2"></span></div>
+<span class="mut s">Npr. če prihodnje leto pričakuje večjo porabo (toplotna črpalka, električni avto) in s tem manj viška.</span></div>
 <label for="sm">Prvi mesec souporabe</label>
 <select id="sm"></select>
 <div class="row"><button type="button" id="bOpt" class="on">Optimalni deleži</button><button type="button" id="bSez">Sezonsko 70/30/10</button><button type="button" id="bUni">Enoten delež</button></div>
@@ -112,6 +118,7 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 <div><span>Dejansko porabljeno</span><b id="rU"></b></div>
 <div><span>Prihranek prejemnika</span><b id="rS"></b></div>
 <div><span id="rLl">Izgubljen odkup oddajnika</span><b id="rL"></b></div>
+<div class="net" id="rKb"><span>Oddajniku ostane ob koncu leta</span><b id="rK" style="font-size:22px"></b></div>
 <div class="net"><span>Neto korist za oba skupaj / leto</span><b id="rN"></b><span id="rW"></span></div>
 </div>
 </div>
@@ -153,7 +160,7 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 <li>Brez net meteringa oddajnik za vsak dodeljen kWh izgubi ceno, ki bi jo sicer dobil za oddano energijo.</li>
 <li>Prejemnik prihrani samo postavko za energijo. Omrežnina in dajatve ostanejo enake.</li>
 <li>Optimalni deleži v korakih po 1 % dajo souporabo tja, kjer se odstopljena energija najbolj porabi, v okviru letnega presežka. Deleže lahko oddajnik v Moj elektro spreminja mesečno. Vloga, oddana do 10. v mesecu, začne veljati 1. naslednjega meseca.</li>
-<li>Rezultat temelji na preteklem letu. Naslednje leto bosta vreme in poraba drugačna, zato pusti pri letnem presežku nekaj rezerve.</li>
+<li>Rezultat temelji na preteklem letu. Naslednje leto bosta vreme in poraba drugačna. Z drsnikom <i>rezerva</i> določiš, koliko presežka naj oddajniku ostane, optimalni deleži pa porabijo le preostanek.</li>
 </ul>
 <p class="s mut">Več o souporabi: <a href="https://sodo.si/sl/souporaba-energije/souporaba">ELES – Souporaba energije</a>. Izračun je informativen in ni uradni obračun.</p>
 </div></section>
@@ -217,7 +224,7 @@ function demo(){
 
 // ---------- optimizacija ----------
 function ev(p){let A=0,U=0;for(let m=0;m<12;m++){A+=D.sx[m]*p[m]/100;U+=D.Uk[p[m]][m];}return [A,U];}
-const P=()=>({pR:+$('pR').value||0,pS:+$('pS').value||0,nm:$('nm').checked,B:$('nm').checked?Math.max(0,+$('B').value||0):Infinity,sm:+$('sm').value||0});
+const P=()=>{const nm=$('nm').checked,S=Math.max(0,+$('B').value||0),R=Math.min(S,Math.max(0,+$('R').value||0));return {pR:+$('pR').value||0,pS:+$('pS').value||0,nm,S:nm?S:Infinity,R:nm?R:0,B:nm?S-R:Infinity,sm:+$('sm').value||0};};
 function lock(){const s=P().sm;return MF.map((x,m)=>m<s);}
 function optimize(B,pR,pS,lk,trace){
  const p=Array(12).fill(0);let A=0,U=0;const tr=trace?[[0,0]]:null;
@@ -226,7 +233,8 @@ function optimize(B,pR,pS,lk,trace){
   if(best<0)break;A+=D.sx[best]/100;U+=D.Uk[p[best]+1][best]-D.Uk[p[best]][best];p[best]++;if(tr)tr.push([A,U]);}
  return trace?tr:p;
 }
-function netOf(A,U,p){return p.nm?p.pR*U-p.pS*Math.min(A,p.B)-Math.max(0,A-p.B)*p.pR:p.pR*U-p.pS*A;}
+function netOf(A,U,p){return p.nm?p.pR*U-p.pS*Math.min(A,p.S)-Math.max(0,A-p.S)*p.pR:p.pR*U-p.pS*A;}
+function syncR(){const S=Math.max(0,Math.round(+$('B').value||0)),r=$('R');r.max=String(S);if(+r.value>S)r.value=String(S);const v=+r.value;$('Rv').textContent=f0(v)+' kWh';$('Rv2').textContent=S>0?`${Math.round(v/S*100)} % presežka · za souporabo ${f0(S-v)} kWh`:'';}
 
 // ---------- prikaz ----------
 function buildTable(){
@@ -257,20 +265,20 @@ function render(recalc=true){
  const amax=Math.max(...D.sx.map((s,m)=>s*shares[m]/100),1);
  for(let m=0;m<12;m++){const a=D.sx[m]*shares[m]/100,u=D.Uk[shares[m]][m],el=$('m'+m);if(document.activeElement!==el)el.value=shares[m];el.disabled=l[m];
   $('ba'+m).style.width=(a/amax*100)+'%';$('bu'+m).style.width=(u/amax*100)+'%';$('na'+m).textContent=f0(a);$('nu'+m).textContent=f0(u)+(a>0?` (${Math.round(u/a*100)} %)`:'');}
- $('bBox').hidden=!p.nm;$('psRow').hidden=!p.nm;
+ $('bBox').hidden=!p.nm;$('psRow').hidden=!p.nm;$('rKb').hidden=!p.nm;
  $('pSl').textContent=p.nm?'Odkup letnega presežka oddajnika (€/kWh)':'Cena, ki jo oddajnik dobi za oddano energijo (€/kWh)';
  $('rLl').textContent=p.nm?'Izgubljen odkup oddajnika':'Izgubljeno plačilo za oddajo';
- $('rA').textContent=f0(A)+' kWh';$('rU').textContent=f0(U)+' kWh';$('rS').textContent=fe(p.pR*U);$('rL').textContent=fe(p.pS*Math.min(A,p.B));
- const net=netOf(A,U,p),over=p.nm?Math.max(0,A-p.B):0;
+ $('rA').textContent=f0(A)+' kWh';$('rU').textContent=f0(U)+' kWh';$('rS').textContent=fe(p.pR*U);$('rL').textContent=fe(p.pS*Math.min(A,p.S));if(p.nm)$('rK').textContent=f0(p.S-A)+' kWh';
+ const net=netOf(A,U,p),over=p.nm?Math.max(0,A-p.S):0,inR=p.nm?Math.max(0,Math.min(A,p.S)-p.B):0;
  $('rN').textContent=(net>=0?'+':'')+fe(net);
- $('rW').textContent=over>0?`Dodeljeno je ${f0(over)} kWh več od letnega presežka. To energijo oddajnik pri netiranju plača po polni ceni.`:'';$('rW').className=over>0?'warn s':'';
+ $('rW').textContent=over>0?`Dodeljeno je ${f0(over)} kWh več od letnega presežka. To energijo oddajnik pri netiranju plača po polni ceni.`:inR>0?`Deleži posežejo ${f0(inR)} kWh v želeno rezervo.`:'';$('rW').className=over>0||inR>0?'warn s':'';
  heads();save();draw1();
 }
 function draw1(){
  const svg=$('c1'),W=svg.clientWidth||700,H=340,ml=56,mr=16,mt=14,mb=40,p=P();
  const opt=optimize(Infinity,1,0,lock(),true),uni=[];for(let q=0;q<=100;q++)uni.push(ev(lock().map(x=>x?0:q)));
- const [A0,U0]=ev(shares),Bv=p.nm?p.B:0;
- const xm=Math.max(Bv*1.6,A0*1.15,1500),inX=d=>d.filter(q=>q[0]<=xm);
+ const [A0,U0]=ev(shares),Bv=p.nm?p.B:0,Sv=p.nm?p.S:0;
+ const xm=Math.max(Sv*1.6,A0*1.15,1500),inX=d=>d.filter(q=>q[0]<=xm);
  const ymax=Math.max(...inX(opt).map(d=>d[1]),...inX(uni).map(d=>d[1]),U0,1)*1.12;
  const x=v=>ml+v/xm*(W-ml-mr),y=v=>H-mb-v/ymax*(H-mt-mb);
  const nice=(mx,n)=>{const s=Math.pow(10,Math.floor(Math.log10(mx/n)));return [1,2,2.5,5,10].map(k=>k*s).find(k=>mx/k<=n);};
@@ -280,7 +288,8 @@ function draw1(){
  g+=`<text x="${W-mr}" y="${H-4}" text-anchor="end">dodeljeno, kWh/leto</text><text x="${ml}" y="${mt-4}">porabljeno, kWh/leto</text>`;
  const path=(d,c)=>`<path d="${inX(d).map((q,i)=>(i?'L':'M')+x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
  g+=path(uni,'var(--a)')+path(opt,'var(--u)');
- if(p.nm&&Bv>0&&Bv<=xm)g+=`<line x1="${x(Bv)}" x2="${x(Bv)}" y1="${mt}" y2="${H-mb}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/><text class="lab" x="${x(Bv)-6}" y="${mt+14}" text-anchor="end" style="fill:var(--red)">letni presežek ${f0(Bv)} kWh</text>`;
+ if(p.nm&&Sv>0&&Sv<=xm)g+=`<line x1="${x(Sv)}" x2="${x(Sv)}" y1="${mt}" y2="${H-mb}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/><text class="lab" x="${x(Sv)+6}" y="${mt+14}" text-anchor="start" style="fill:var(--red)">letni presežek ${f0(Sv)} kWh</text>`;
+ if(p.nm&&p.R>0&&Bv>0)g+=`<rect x="${x(Bv)}" y="${mt}" width="${Math.max(0,x(Sv)-x(Bv))}" height="${H-mt-mb}" fill="var(--red)" opacity=".08"/><text class="lab" x="${x(Bv)-6}" y="${mt+32}" text-anchor="end" style="fill:var(--red)">za souporabo ${f0(Bv)} kWh</text>`;
  if(A0<=xm)g+=`<circle cx="${x(A0)}" cy="${y(U0)}" r="6" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`;
  g+=`<line id="hx" class="ax" y1="${mt}" y2="${H-mb}" stroke-width="1.5" style="display:none"/><rect id="hit" x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="transparent"/>`;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
@@ -308,7 +317,7 @@ function drawProf(){
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function load(c,dm){
  D=prep(c);isDemo=dm;$('demo').hidden=!dm;
- $('B').value=Math.max(0,Math.round(D.surplus));
+ $('B').value=Math.max(0,Math.round(D.surplus));$('R').value='0';syncR();
  $('Bhint').textContent=D.surplus>0?`Iz podatkov: ${f0(D.surplus)} kWh. Za prihodnje leto pusti nekaj rezerve.`:`V podatkih oddajnik nima letnega presežka (${f0(D.surplus)} kWh), zato ga souporaba stane polno ceno.`;
  $('sub').textContent=`${c.od||'Oddajnik'} → ${c.pr||'Prejemnik'} · ${f0(c.n)} skupnih 15-minutnih intervalov`+(D.missing?` · ${D.missing} mesecev brez podatkov`:'');
  setMode('opt');render();drawProf();
@@ -318,7 +327,8 @@ $('run').onclick=async()=>{const fs=$('fS').files[0],fr=$('fR').files[0];if(!fs|
   load(build(S,R),false);$('st').textContent=`Naloženo: ${f0(D.n)} skupnih intervalov. Rezultati spodaj veljajo za ta par merilnih mest.`;document.querySelector('.tool').scrollIntoView({behavior:'smooth'});}
  catch(e){$('st').textContent='Napaka: '+e.message;}};
 $('reset').onclick=()=>{load(demo(),true);$('st').textContent='Prikazan je izmišljen primer.';};
-['pR','pS','B','nm','sm','uni'].forEach(i=>$(i).addEventListener('input',()=>render()));
+['pR','pS','nm','sm','uni'].forEach(i=>$(i).addEventListener('input',()=>render()));
+['B','R'].forEach(i=>$(i).addEventListener('input',()=>{syncR();render();}));
 $('ps0').onclick=()=>{$('pS').value='0';render();};$('ps1').onclick=()=>{$('pS').value='0.0539';render();};
 $('bOpt').onclick=()=>{setMode('opt');render();};$('bUni').onclick=()=>{setMode('uni');render();};
 $('bSez').onclick=()=>{shares=[70,70,30,10,10,10,10,10,10,30,70,70];setMode('man');render();};
