@@ -22,6 +22,37 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 :focus-visible{outline:3px solid var(--u);outline-offset:2px}
 .scroll{overflow-x:auto}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hb{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ponly{display:none}
+@page{size:A4 portrait;margin:14mm 13mm 16mm}
+@media print{
+ :root{color-scheme:light!important;--bg:#fff;--ink:#111;--mut:#555;--rule:#d5d9de;--zone:#f4f6f9;--a:#e69500;--u:#0a5cff;--red:#d81e17}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-size:10pt;line-height:1.35}
+ .noprint,#upSec,.demo,.row,#uniRow,.tip,#bBest,#gst,.ctl .mut.s,#hit,.lg{display:none!important}
+ .ponly{display:block!important}
+ .band{padding:0 0 5mm!important;background:none!important}.in{max-width:none!important}
+ h1{font-size:19pt!important}h2{font-size:13.5pt!important;margin-bottom:.3em!important}h3{font-size:11pt!important;margin-top:4mm!important}p{max-width:none!important;margin:.3em 0}
+ .top{border-bottom:3pt solid var(--a)!important;margin-bottom:5mm}
+ .kf{grid-template-columns:repeat(4,1fr)!important;gap:4mm!important;margin-top:3mm!important}.kf b{font-size:15pt!important}
+ .tool,.pvg{grid-template-columns:58mm minmax(0,1fr)!important;gap:7mm!important}
+ .ctl label{margin:4pt 0 0!important;font-size:8.5pt!important;color:var(--mut)!important;font-weight:600!important;min-height:0!important}
+ input[type=number],select{min-height:0!important;height:auto!important;border:none!important;padding:0!important;font-size:10pt!important;font-weight:700!important;appearance:none!important;-webkit-appearance:none!important;background:none!important;width:100%!important}
+ input[type=range]{display:none!important}.rv output{font-size:11.5pt!important}
+ .res{padding:3mm!important;gap:1.5mm 4mm!important;margin-top:4mm!important}.res span{font-size:8.5pt!important}.res b{font-size:12pt!important}.res .net b{font-size:15pt!important}
+ .mt th{font-size:8.5pt!important;padding:2pt 4pt!important}.mt td{padding:1.5pt 4pt!important;font-size:9.5pt!important}
+ .mt input{width:auto!important;text-align:right!important;font-size:9.5pt!important}
+ .mt th:nth-child(3),.mt td:nth-child(3){display:none!important}
+ .res,.rec p,.mt tr,svg,.pm>div,.kf div,.as li{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ #sec3,#sec5{break-before:page}#sec4{break-inside:avoid}
+ #pvSec:not([hidden]){break-before:page}
+ .rec{padding:3mm 4mm!important;margin-top:4mm!important;font-size:9.5pt}
+ .hm{max-height:60mm}.rec .mut{display:none!important}
+ .pm{grid-template-columns:1fr 1fr!important;gap:3mm 6mm!important}
+ .ch,.hm{width:100%!important;height:auto!important}
+ a{color:inherit;text-decoration:none}
+}
 </style>
 </head>
 <body>
@@ -36,7 +67,8 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 </style>
 <header class="band top"><div class="in">
 <span class="demo" id="demo">Primer z izmišljenimi podatki. Spodaj naloži svoje izvoze.</span>
-<p class="mut s" id="sub" style="margin:0 0 10px"></p>
+<div class="hb"><p class="mut s" id="sub" style="margin:0"></p><button type="button" class="noprint" id="prt">Natisni / shrani PDF</button></div>
+<p class="ponly s mut" id="pdate"></p>
 <h1>Koliko viškov elektrarne se splača dati v souporabo?</h1>
 <p>Prejemnik dobi delež oddaje v vsakem 15-minutnem intervalu, porabi pa ga le, če v istem intervalu sam prevzema iz omrežja. Simulator to preveri na tvojih 15-minutnih podatkih iz Moj elektro. Predlaga tudi deleže po mesecih, pri katerih je korist največja.</p>
 <div class="kf">
@@ -53,7 +85,7 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 .up input[type=file]{width:100%;min-height:44px;font-size:15px}
 .steps{padding-left:1.2em;max-width:80ch}.steps li{margin-bottom:4px}
 </style>
-<section class="band" style="background:var(--zone)"><div class="in">
+<section class="band" id="upSec" style="background:var(--zone)"><div class="in">
 <h2>Naloži 15-minutne podatke obeh merilnih mest</h2>
 <ol class="steps">
 <li>Prijavi se v <a href="https://mojelektro.si">mojelektro.si</a> in odpri merilno mesto oddajnika. Pri samooskrbi izberi <b>obračunsko MT odjema</b>, ker vsebuje prevzem (A+) in oddajo (A−). Brez samooskrbe izberi merilno mesto, ki ima oddajo (A−).</li>
@@ -192,7 +224,7 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.4;white-space:nowrap;display:none;z-index:2}
 .wrap{position:relative}
 </style>
-<section class="band" style="background:var(--zone)"><div class="in">
+<section class="band" id="sec3" style="background:var(--zone)"><div class="in">
 <h2>Deleži, prilagojeni po mesecih, izkoristijo isti presežek bolje kot enoten delež</h2>
 <p>Vodoravna os kaže energijo, ki jo oddajnik odstopi, navpična pa energijo, ki jo prejemnik zares porabi. Višja krivulja pomeni, da je pri isti odstopljeni energiji poraba večja.</p>
 <div class="lg"><span style="--c:var(--u)">mesečno optimirani deleži</span><span style="--c:var(--a)">enoten delež vse leto</span><span style="--c:var(--red)">letni presežek in trenutna nastavitev</span></div>
@@ -200,14 +232,14 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 </div></section>
 
 <style>.pm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}.pm h3{margin:0 0 4px;font-size:17px}</style>
-<section class="band"><div class="in">
+<section class="band" id="sec4"><div class="in">
 <h2>Kdaj se oddaja in odjem prekrivata</h2>
 <p>Povprečen dnevni potek po urah (kW): jantarna črta je oddaja oddajnika v omrežje, modra odjem prejemnika. Povprečja skrijejo razpršenost, zato simulacija računa interval za intervalom.</p>
 <div class="pm" id="pm"></div>
 </div></section>
 
 <style>.as li{margin-bottom:6px;max-width:80ch}</style>
-<section class="band" style="background:var(--zone)"><div class="in">
+<section class="band" id="sec5" style="background:var(--zone)"><div class="in">
 <h2>Kako računa</h2>
 <ul class="as">
 <li>V vsakem 15-minutnem intervalu prejemnik dobi <i>delež × oddaja oddajnika</i>. Porabi pa največ toliko, kolikor v tem intervalu prevzame iz omrežja. Neporabljeni del pripade dobavitelju prejemnika.</li>
@@ -341,7 +373,7 @@ function render(recalc=true){
  heads();save();draw1();
 }
 function draw1(){
- const svg=$('c1'),W=svg.clientWidth||700,H=340,ml=56,mr=16,mt=14,mb=40,p=P();
+ const svg=$('c1'),W=window.__pw?680:svg.clientWidth||700,H=340,ml=56,mr=16,mt=14,mb=40,p=P();
  const opt=optimize(Infinity,1,0,lock(),true),uni=[];for(let q=0;q<=100;q++)uni.push(ev(lock().map(x=>x?0:q)));
  const [A0,U0]=ev(shares),Bv=p.nm?p.B:0,Sv=p.nm?p.S:0;
  const xm=Math.max(Sv*1.6,A0*1.15,1500),inX=d=>d.filter(q=>q[0]<=xm);
@@ -370,7 +402,7 @@ function drawProf(){
  const box=$('pm'),names={zima:'Zima (dec–feb)',pomlad:'Pomlad (mar–maj)',poletje:'Poletje (jun–avg)',jesen:'Jesen (sep–nov)'};
  const keys=Object.keys(D.prof),mx=Math.max(...keys.flatMap(k=>[...D.prof[k].sexp,...D.prof[k].rimp]))*4/1000*1.1||1;
  box.innerHTML=keys.map(k=>`<div><h3>${names[k]}</h3><svg class="ch" data-k="${k}" height="170" role="img" aria-label="${names[k]}: povprečna oddaja in odjem po urah"></svg></div>`).join('');
- const dr=()=>box.querySelectorAll('svg').forEach(svg=>{const k=svg.dataset.k,W=svg.clientWidth||300,H=170,ml=34,mr=8,mt=10,mb=24,x=h=>ml+h/23*(W-ml-mr),y=v=>H-mb-v/mx*(H-mt-mb);
+ const dr=()=>box.querySelectorAll('svg').forEach(svg=>{const k=svg.dataset.k,W=window.__pw?330:svg.clientWidth||300,H=170,ml=34,mr=8,mt=10,mb=24,x=h=>ml+h/23*(W-ml-mr),y=v=>H-mb-v/mx*(H-mt-mb);
   const ln=(arr,c)=>`<path d="${arr.map((v,h)=>(h?'L':'M')+x(h).toFixed(1)+' '+y(v*4/1000).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2"/>`;
   const st=mx>4?2:mx>2?1:.5;let g='';for(let v=0;v<=mx;v+=st)g+=`<line class="ax" x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${v.toLocaleString('sl-SI')}</text>`;
   [0,6,12,18,23].forEach(h=>g+=`<text x="${x(h)}" y="${H-6}" text-anchor="middle">${h}h</text>`);
@@ -481,7 +513,7 @@ function advise(q,pR,pS){
  $('rec').innerHTML=h;$('bBest').onclick=()=>{$('kW').value=best.kW;$('cap').value=best.cap;pvMove();};
 }
 function drawHM(){
- const svg=$('hm');if(!GRID){svg.innerHTML='';return;}const q=Q(),W=svg.clientWidth||600,ml=44,mr=8,mt=8,mb=34,cw=(W-ml-mr)/KS.length,ch=Math.max(10,Math.min(18,cw)),H=mt+mb+ch*CS.length;
+ const svg=$('hm');if(!GRID){svg.innerHTML='';return;}const q=Q(),W=window.__pw?440:svg.clientWidth||600,ml=44,mr=8,mt=8,mb=34,cw=(W-ml-mr)/KS.length,ch=Math.max(10,Math.min(18,cw)),H=mt+mb+ch*CS.length;
  const mx=Math.max(...GRID.map(g=>g.net),1),mn=Math.min(...GRID.map(g=>g.net),-1),best=GRID.reduce((a,g)=>g.net>a.net?g:a);
  const mix=(c1,c2,t)=>`rgb(${c1.map((v,i)=>Math.round(v+(c2[i]-v)*t)).join(',')})`,dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light';
  const z=dark?[21,26,32]:[244,246,249],bl=dark?[91,140,255]:[10,92,255],or=dark?[210,142,5]:[230,149,0];
@@ -499,6 +531,10 @@ function pvMove(){syncPV();cancelAnimationFrame(sT);sT=requestAnimationFrame(()=
 ['kW','cap'].forEach(i=>['input','change'].forEach(t=>$(i).addEventListener(t,pvMove)));
 ['kE','Y','pB','cPV','cB','LPV','LB','pl'].forEach(i=>$(i).addEventListener('input',()=>{if(!RAW)return;if(i==='Y'||i==='kE'||i==='pl'){PVB=pvShape(RAW,Q().Y);BC=null;}syncPV();applyScen();render();schedGrid();}));
 new ResizeObserver(()=>drawHM()).observe($('hm'));
+function prepPrint(){const d=new Date();$('pdate').textContent=`Poročilo simulatorja souporabe · ${d.toLocaleDateString('sl-SI')} · ${$('ob').selectedOptions[0].text}`+($('ob').value==='mesecni'&&RAW?` · elektrarna ${fk(+$('kW').value)} kWp, hranilnik ${fk(+$('cap').value)} kWh`:'');}
+$('prt').onclick=()=>{prepPrint();window.print();};
+const redraw=()=>{draw1();drawHM();window.__roP&&window.__roP.callback?0:0;drawProf();};
+addEventListener('beforeprint',()=>{window.__pw=1;prepPrint();redraw();});addEventListener('afterprint',()=>{window.__pw=0;redraw();});
 function save(){try{localStorage.setItem('souporaba-nastavitve',JSON.stringify({pR:$('pR').value,pS:$('pS').value,ob:$('ob').value}));}catch(e){}}
 buildTable();
 try{const s=JSON.parse(localStorage.getItem('souporaba-nastavitve')||'null');if(s){$('pR').value=s.pR;$('pS').value=s.pS;if(s.ob)$('ob').value=s.ob;}}catch(e){}
