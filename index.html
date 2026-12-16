@@ -328,7 +328,7 @@ $('run').onclick=async()=>{const fs=$('fS').files[0],fr=$('fR').files[0];if(!fs|
  catch(e){$('st').textContent='Napaka: '+e.message;}};
 $('reset').onclick=()=>{load(demo(),true);$('st').textContent='Prikazan je izmišljen primer.';};
 ['pR','pS','nm','sm','uni'].forEach(i=>$(i).addEventListener('input',()=>render()));
-['B','R'].forEach(i=>$(i).addEventListener('input',()=>{syncR();render();}));
+['B','R'].forEach(i=>['input','change'].forEach(t=>$(i).addEventListener(t,()=>{syncR();render();})));
 $('ps0').onclick=()=>{$('pS').value='0';render();};$('ps1').onclick=()=>{$('pS').value='0.0539';render();};
 $('bOpt').onclick=()=>{setMode('opt');render();};$('bUni').onclick=()=>{setMode('uni');render();};
 $('bSez').onclick=()=>{shares=[70,70,30,10,10,10,10,10,10,30,70,70];setMode('man');render();};
