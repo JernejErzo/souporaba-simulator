@@ -56,7 +56,7 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 <section class="band" style="background:var(--zone)"><div class="in">
 <h2>Naloži 15-minutne podatke obeh merilnih mest</h2>
 <ol class="steps">
-<li>Prijavi se v <a href="https://mojelektro.si">mojelektro.si</a> in odpri merilno mesto oddajnika. Pri samooskrbi izberi <b>obračunsko MT odjema</b>, ker vsebuje prevzem (A+) in oddajo (A−).</li>
+<li>Prijavi se v <a href="https://mojelektro.si">mojelektro.si</a> in odpri merilno mesto oddajnika. Pri samooskrbi izberi <b>obračunsko MT odjema</b>, ker vsebuje prevzem (A+) in oddajo (A−). Brez samooskrbe izberi merilno mesto, ki ima oddajo (A−).</li>
 <li>Zavihek <b>15 minutni podatki</b>, obdobje <b>To leto</b> ali <b>Prejšnje leto</b> (najbolje celih 12 mesecev), nato <b>Izvozi CSV</b>.</li>
 <li>Enako naredi za merilno mesto prejemnika in obe datoteki naloži sem.</li>
 </ol>
@@ -95,12 +95,15 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 <section class="band"><div class="in tool">
 <div class="ctl">
 <h2>Nastavitve</h2>
-<label class="chk"><input type="checkbox" id="nm" checked> Oddajnik ima letni net metering</label>
+<label for="ob">Obračun oddajnika</label>
+<select id="ob"><option value="letni">Samooskrba z letnim net meteringom</option><option value="mesecni">Brez samooskrbe, mesečni obračun</option></select>
+<span class="mut s" id="obh"></span>
 <label for="pR">Cena energije prejemnika (€/kWh z DDV)</label>
 <input type="number" id="pR" step="0.001" min="0" value="0.14">
 <span class="mut s">Toliko prejemnik prihrani za vsak porabljen kWh. Omrežnina ostane.</span>
 <label for="pS" id="pSl">Odkup letnega presežka oddajnika (€/kWh)</label>
 <input type="number" id="pS" step="0.0001" min="0" value="0">
+<span class="mut s" id="pSh" hidden>Cena, ki jo dobavitelj oddajniku plača za kWh, oddan v omrežje (iz pogodbe ali računa). Vsak kWh v souporabi oddajnik izgubi po tej ceni.</span>
 <div class="row" id="psRow"><button type="button" id="ps0">Presežek zapade (0)</button><button type="button" id="ps1">0,0539</button></div>
 <div id="bBox"><label for="B">Letni presežek oddajnika (kWh)</label>
 <input type="number" id="B" step="1" min="0" value="0">
@@ -119,13 +122,13 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 <div><span>Prihranek prejemnika</span><b id="rS"></b></div>
 <div><span id="rLl">Izgubljen odkup oddajnika</span><b id="rL"></b></div>
 <div class="net" id="rKb"><span>Oddajniku ostane ob koncu leta</span><b id="rK" style="font-size:22px"></b></div>
-<div class="net"><span>Neto korist za oba skupaj / leto</span><b id="rN"></b><span id="rW"></span></div>
+<div class="net"><span>Neto korist za oba skupaj / leto</span><b id="rN"></b><span id="rW"></span><span class="mut s" id="rP" style="display:block;margin-top:6px"></span></div>
 </div>
 </div>
 <div>
 <h2>Deleži po mesecih</h2>
 <div class="lg"><span style="--c:var(--a)">dodeljeno (delež × oddaja oddajnika)</span><span style="--c:var(--u)">dejansko porabljeno pri prejemniku</span></div>
-<div class="scroll"><table class="mt"><thead><tr><th>Mesec</th><th>Delež %</th><th style="width:45%">Energija</th><th style="text-align:right">Dodeljeno (kWh)</th><th style="text-align:right">Porabljeno (kWh, % dodeljenega)</th></tr></thead><tbody id="mt"></tbody></table></div>
+<div class="scroll"><table class="mt"><thead><tr><th>Mesec</th><th>Delež %</th><th style="width:45%">Energija</th><th style="text-align:right">Dodeljeno (kWh)</th><th style="text-align:right">Porabljeno (kWh, % dodeljenega)</th><th style="text-align:right" class="cm">Neto (€)</th></tr></thead><tbody id="mt"></tbody></table></div>
 <p class="mut s">Vrednosti v kWh na leto. Nepopolni meseci so sorazmerno dopolnjeni. Deleže lahko vpišeš sam, izračun se osveži sproti.</p>
 </div>
 </div></section>
@@ -157,7 +160,7 @@ input[type=number],select{min-height:44px;width:100%;padding:6px 10px;border:1.5
 <ul class="as">
 <li>V vsakem 15-minutnem intervalu prejemnik dobi <i>delež × oddaja oddajnika</i>. Porabi pa največ toliko, kolikor v tem intervalu prevzame iz omrežja. Neporabljeni del pripade dobavitelju prejemnika.</li>
 <li>Pri letnem net meteringu se dodeljena energija odšteje od oddaje oddajnika. Dokler je skupaj dodeljene manj od letnega presežka (oddaja − prevzem), oddajnik izgubi le morebitni odkup presežka. Kar gre čez presežek, plača po polni ceni. Simulator to oceni s ceno prejemnika.</li>
-<li>Brez net meteringa oddajnik za vsak dodeljen kWh izgubi ceno, ki bi jo sicer dobil za oddano energijo.</li>
+<li>Brez samooskrbe (mesečni obračun) dobavitelj oddajniku plača vsak oddan kWh po odkupni ceni. Energija v souporabi se odšteje od oddane, zato oddajnik za vsak dodeljen kWh izgubi odkupno ceno, ne glede na to, ali jo prejemnik porabi. Simulator deležev zato ne zviša tam, kjer prejemnik porabi premajhen del dodeljenega: souporaba se v mesecu splača le, če je <i>cena prejemnika × izkoriščenost</i> večja od odkupne cene. Letnega presežka in rezerve tu ni.</li>
 <li>Prejemnik prihrani samo postavko za energijo. Omrežnina in dajatve ostanejo enake.</li>
 <li>Optimalni deleži v korakih po 1 % dajo souporabo tja, kjer se odstopljena energija najbolj porabi, v okviru letnega presežka. Deleže lahko oddajnik v Moj elektro spreminja mesečno. Vloga, oddana do 10. v mesecu, začne veljati 1. naslednjega meseca.</li>
 <li>Rezultat temelji na preteklem letu. Naslednje leto bosta vreme in poraba drugačna. Z drsnikom <i>rezerva</i> določiš, koliko presežka naj oddajniku ostane, optimalni deleži pa porabijo le preostanek.</li>
@@ -224,7 +227,7 @@ function demo(){
 
 // ---------- optimizacija ----------
 function ev(p){let A=0,U=0;for(let m=0;m<12;m++){A+=D.sx[m]*p[m]/100;U+=D.Uk[p[m]][m];}return [A,U];}
-const P=()=>{const nm=$('nm').checked,S=Math.max(0,+$('B').value||0),R=Math.min(S,Math.max(0,+$('R').value||0));return {pR:+$('pR').value||0,pS:+$('pS').value||0,nm,S:nm?S:Infinity,R:nm?R:0,B:nm?S-R:Infinity,sm:+$('sm').value||0};};
+const P=()=>{const nm=$('ob').value!=='mesecni',S=Math.max(0,+$('B').value||0),R=Math.min(S,Math.max(0,+$('R').value||0));return {pR:+$('pR').value||0,pS:+$('pS').value||0,nm,S:nm?S:Infinity,R:nm?R:0,B:nm?S-R:Infinity,sm:+$('sm').value||0};};
 function lock(){const s=P().sm;return MF.map((x,m)=>m<s);}
 function optimize(B,pR,pS,lk,trace){
  const p=Array(12).fill(0);let A=0,U=0;const tr=trace?[[0,0]]:null;
@@ -238,7 +241,7 @@ function syncR(){const S=Math.max(0,Math.round(+$('B').value||0)),r=$('R');r.max
 
 // ---------- prikaz ----------
 function buildTable(){
- $('mt').innerHTML=MF.map((n,m)=>`<tr><td>${n}</td><td><input type="number" id="m${m}" min="0" max="100" step="1" aria-label="Delež ${n} v odstotkih"></td><td><div class="bar"><i id="ba${m}"></i><em id="bu${m}"></em></div></td><td class="n" id="na${m}"></td><td class="n" id="nu${m}"></td></tr>`).join('');
+ $('mt').innerHTML=MF.map((n,m)=>`<tr><td>${n}</td><td><input type="number" id="m${m}" min="0" max="100" step="1" aria-label="Delež ${n} v odstotkih"></td><td><div class="bar"><i id="ba${m}"></i><em id="bu${m}"></em></div></td><td class="n" id="na${m}"></td><td class="n" id="nu${m}"></td><td class="n cm" id="ne${m}"></td></tr>`).join('');
  MF.forEach((n,m)=>$('m'+m).addEventListener('input',e=>{let v=Math.round(+e.target.value);if(!(v>=0))v=0;if(v>100)v=100;shares[m]=v;setMode('man');render(false);}));
  $('sm').innerHTML=MF.map((n,m)=>`<option value="${m}">${n}</option>`).join('');
 }
@@ -251,8 +254,8 @@ function compute(){
 }
 function heads(){
  const p=P(),l=lock();
- $('k1').textContent=p.nm?f0(D.surplus)+' kWh':'brez netiranja';
- $('k1t').textContent=p.nm?'letni presežek oddajnika (oddaja − prevzem)':'oddajnik nima letnega net meteringa';
+ $('k1').textContent=p.nm?f0(D.surplus)+' kWh':f0(D.sx.reduce((a,b)=>a+b,0))+' kWh';
+ $('k1t').textContent=p.nm?'letni presežek oddajnika (oddaja − prevzem)':'letna oddaja oddajnika, ki jo sicer prodaja po odkupni ceni';
  $('k2').textContent=f0(D.Uk[100].reduce((a,b)=>a+b,0))+' kWh';
  const po=optimize(p.B,p.pR,p.pS,l),[Ao,Uo]=ev(po);
  $('k3').textContent=(netOf(Ao,Uo,p)>=0?'+':'')+fe(netOf(Ao,Uo,p))+'/leto';$('k3t').textContent=`optimalni mesečni deleži: prejemnik porabi ${f0(Uo)} kWh od ${f0(Ao)} kWh dodeljenih`;
@@ -266,8 +269,12 @@ function render(recalc=true){
  for(let m=0;m<12;m++){const a=D.sx[m]*shares[m]/100,u=D.Uk[shares[m]][m],el=$('m'+m);if(document.activeElement!==el)el.value=shares[m];el.disabled=l[m];
   $('ba'+m).style.width=(a/amax*100)+'%';$('bu'+m).style.width=(u/amax*100)+'%';$('na'+m).textContent=f0(a);$('nu'+m).textContent=f0(u)+(a>0?` (${Math.round(u/a*100)} %)`:'');}
  $('bBox').hidden=!p.nm;$('psRow').hidden=!p.nm;$('rKb').hidden=!p.nm;
- $('pSl').textContent=p.nm?'Odkup letnega presežka oddajnika (€/kWh)':'Cena, ki jo oddajnik dobi za oddano energijo (€/kWh)';
- $('rLl').textContent=p.nm?'Izgubljen odkup oddajnika':'Izgubljeno plačilo za oddajo';
+ $('pSl').textContent=p.nm?'Odkup letnega presežka oddajnika (€/kWh)':'Odkupna cena oddane energije oddajnika (€/kWh)';$('pSh').hidden=p.nm;
+ $('rLl').textContent=p.nm?'Izgubljen odkup oddajnika':'Izgubljen odkup oddane energije';
+ $('obh').textContent=p.nm?'Pri samooskrbi se energija v souporabi odšteje od oddaje. Do letnega presežka oddajnik izgubi le morebiten odkup presežka.':'Oddajnik ima navaden mesečni račun in oddano energijo prodaja dobavitelju. Vsak kWh v souporabi mu zmanjša to plačilo.';
+ document.querySelectorAll('.cm').forEach(e=>e.hidden=p.nm);
+ for(let m=0;m<12;m++){const a=D.sx[m]*shares[m]/100,u=D.Uk[shares[m]][m];$('ne'+m).textContent=a>0?(p.pR*u-p.pS*a>=0?'+':'')+fe(p.pR*u-p.pS*a):'';}
+ const Lx=p.pS*Math.min(A,p.S),Sx=p.pR*U;$('rP').textContent=Lx>0&&Sx>Lx?`Da oddajnik ne izgubi, mu prejemnik plača vsaj ${fe(Lx)} na leto (${(Lx/Math.max(U,1)).toLocaleString('sl-SI',{maximumFractionDigits:3})} €/kWh porabljene energije). Prejemniku ostane ${fe(Sx-Lx)}.`:'';
  $('rA').textContent=f0(A)+' kWh';$('rU').textContent=f0(U)+' kWh';$('rS').textContent=fe(p.pR*U);$('rL').textContent=fe(p.pS*Math.min(A,p.S));if(p.nm)$('rK').textContent=f0(p.S-A)+' kWh';
  const net=netOf(A,U,p),over=p.nm?Math.max(0,A-p.S):0,inR=p.nm?Math.max(0,Math.min(A,p.S)-p.B):0;
  $('rN').textContent=(net>=0?'+':'')+fe(net);
@@ -327,14 +334,17 @@ $('run').onclick=async()=>{const fs=$('fS').files[0],fr=$('fR').files[0];if(!fs|
   load(build(S,R),false);$('st').textContent=`Naloženo: ${f0(D.n)} skupnih intervalov. Rezultati spodaj veljajo za ta par merilnih mest.`;document.querySelector('.tool').scrollIntoView({behavior:'smooth'});}
  catch(e){$('st').textContent='Napaka: '+e.message;}};
 $('reset').onclick=()=>{load(demo(),true);$('st').textContent='Prikazan je izmišljen primer.';};
-['pR','pS','nm','sm','uni'].forEach(i=>$(i).addEventListener('input',()=>render()));
+['pR','pS','sm','uni'].forEach(i=>$(i).addEventListener('input',()=>render()));
 ['B','R'].forEach(i=>['input','change'].forEach(t=>$(i).addEventListener(t,()=>{syncR();render();})));
+let pSm={letni:null,mesecni:null},obP=null;
+$('ob').addEventListener('input',()=>{const o=$('ob').value;if(obP)pSm[obP]=$('pS').value;$('pS').value=pSm[o]??(o==='mesecni'?'0.07':'0');obP=o;setMode('opt');render();});
 $('ps0').onclick=()=>{$('pS').value='0';render();};$('ps1').onclick=()=>{$('pS').value='0.0539';render();};
 $('bOpt').onclick=()=>{setMode('opt');render();};$('bUni').onclick=()=>{setMode('uni');render();};
 $('bSez').onclick=()=>{shares=[70,70,30,10,10,10,10,10,10,30,70,70];setMode('man');render();};
-function save(){try{localStorage.setItem('souporaba-nastavitve',JSON.stringify({pR:$('pR').value,pS:$('pS').value,nm:$('nm').checked}));}catch(e){}}
+function save(){try{localStorage.setItem('souporaba-nastavitve',JSON.stringify({pR:$('pR').value,pS:$('pS').value,ob:$('ob').value}));}catch(e){}}
 buildTable();
-try{const s=JSON.parse(localStorage.getItem('souporaba-nastavitve')||'null');if(s){$('pR').value=s.pR;$('pS').value=s.pS;$('nm').checked=!!s.nm;}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('souporaba-nastavitve')||'null');if(s){$('pR').value=s.pR;$('pS').value=s.pS;if(s.ob)$('ob').value=s.ob;}}catch(e){}
+obP=$('ob').value;
 load(demo(),true);
 const ro1=new ResizeObserver(()=>draw1());ro1.observe($('c1'));
 }
